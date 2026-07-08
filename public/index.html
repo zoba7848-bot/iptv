@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="description" content="IPTV Web Application - Stream M3U and Xtream Codes with PWA support">
+  <title>IPTV Player</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%231a1a2e' width='192' height='192'/><text x='50%' y='50%' font-size='80' fill='%2300ff88' text-anchor='middle' dy='.3em' font-weight='bold'>▶</text></svg>">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon">▶</span>
+          <h1>IPTV Player</h1>
+        </div>
+        <div class="header-actions">
+          <button class="btn-icon" id="installBtn" title="Install App">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </button>
+          <button class="btn-icon" id="settingsBtn" title="Settings">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m3.08 3.08l4.24 4.24M1 12h6m6 0h6m-16.78 7.78l4.24-4.24m3.08-3.08l4.24-4.24"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main content area -->
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Playlists</h2>
+          <button class="btn-sm" id="addPlaylistBtn" title="Add new playlist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="playlists-list" id="playlistsList"></div>
+        <div class="sidebar-footer">
+          <p class="text-muted" id="playlistCount">No playlists</p>
+        </div>
+      </aside>
+
+      <!-- Content area -->
+      <div class="content-area">
+        <!-- Player section -->
+        <section class="player-section">
+          <div class="video-container">
+            <video id="videoPlayer" class="video-player" controls>
+              <source src="" type="application/x-mpegURL">
+              Your browser does not support HTML5 video.
+            </video>
+            <div class="player-overlay" id="playerOverlay">
+              <div class="overlay-content">
+                <p id="overlayText">Select a channel to play</p>
+              </div>
+            </div>
+          </div>
+          <div class="player-info">
+            <h2 id="currentChannelName">No channel selected</h2>
+            <p id="currentChannelDesc" class="text-muted">-</p>
+          </div>
+        </section>
+
+        <!-- Channels/Content grid -->
+        <section class="content-section">
+          <div class="section-header">
+            <h3 id="sectionTitle">Channels</h3>
+            <div class="search-box">
+              <input type="text" id="searchInput" placeholder="Search channels..." class="search-input">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="channels-grid" id="channelsGrid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Playlist -->
+  <div id="addPlaylistModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add Playlist</h3>
+        <button class="btn-close" data-modal-close>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="playlistName">Playlist Name</label>
+          <input type="text" id="playlistName" placeholder="My Playlist" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="playlistType">Source Type</label>
+          <select id="playlistType" class="form-select">
+            <option value="m3u">M3U URL</option>
+            <option value="xtream">Xtream Codes API</option>
+          </select>
+        </div>
+        <div id="m3uFields" class="form-group">
+          <label for="m3uUrl">M3U URL</label>
+          <input type="url" id="m3uUrl" placeholder="https://example.com/playlist.m3u" class="form-input">
+          <small class="text-muted">Paste your M3U playlist URL here</small>
+        </div>
+        <div id="xtreamFields" class="form-group" style="display: none;">
+          <label for="xtreamUrl">Xtream Server URL</label>
+          <input type="url" id="xtreamUrl" placeholder="https://xtream.example.com" class="form-input">
+          <label for="xtreamUsername" style="margin-top: 12px;">Username</label>
+          <input type="text" id="xtreamUsername" placeholder="username" class="form-input">
+          <label for="xtreamPassword" style="margin-top: 12px;">Password</label>
+          <input type="password" id="xtreamPassword" placeholder="password" class="form-input">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button class="btn btn-primary" id="savePlaylistBtn">Add Playlist</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Settings</h3>
+        <button class="btn-close" data-modal-close>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-group">
+          <h4>Display</h4>
+          <div class="setting-item">
+            <label for="darkModeToggle" class="setting-label">
+              <input type="checkbox" id="darkModeToggle" checked>
+              Dark Mode
+            </label>
+          </div>
+          <div class="setting-item">
+            <label for="autoPlayToggle" class="setting-label">
+              <input type="checkbox" id="autoPlayToggle" checked>
+              Auto-play selected channel
+            </label>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h4>Playback</h4>
+          <div class="setting-item">
+            <label for="qualitySelect">Quality</label>
+            <select id="qualitySelect" class="form-select">
+              <option value="auto">Auto</option>
+              <option value="1080p">1080p</option>
+              <option value="720p">720p</option>
+              <option value="480p">480p</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h4>Cache & Storage</h4>
+          <button class="btn btn-secondary" id="clearCacheBtn">Clear Cache</button>
+          <p class="text-muted" id="storageInfo">Storage info</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-modal-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading spinner -->
+  <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+    <div class="spinner"></div>
+    <p id="loadingText">Loading...</p>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Service Worker registration and app logic -->
+  <script src="/app.js"></script>
+</body>
+</html>

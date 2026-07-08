@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Generate App Icons</title>
+</head>
+<body>
+  <h1>IPTV PWA Icon Generator</h1>
+  <p>Run this script once to generate all required PWA icons, then download them to the public folder.</p>
+  <button onclick="generateIcons()">Generate Icons</button>
+  <div id="output"></div>
+
+  <script>
+    function generateIcons() {
+      const output = document.getElementById('output');
+      output.innerHTML = '<p>Generating icons...</p>';
+
+      const sizes = [96, 192, 512];
+      sizes.forEach((size) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Dark gradient background
+        const gradient = ctx.createLinearGradient(0, 0, size, size);
+        gradient.addColorStop(0, '#1a1a2e');
+        gradient.addColorStop(1, '#16213e');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+
+        // Draw play button
+        ctx.fillStyle = '#00ff88';
+        const centerX = size / 2;
+        const centerY = size / 2;
+        const playSize = size / 3;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX - playSize / 2, centerY - playSize / 2);
+        ctx.lineTo(centerX - playSize / 2, centerY + playSize / 2);
+        ctx.lineTo(centerX + playSize / 2, centerY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Download
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `icon-${size}.png`;
+          link.click();
+          output.innerHTML += `<p>✓ Downloaded icon-${size}.png</p>`;
+        });
+      });
+
+      // Generate maskable icons
+      sizes.forEach((size) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Solid color for maskable
+        ctx.fillStyle = '#00ff88';
+        ctx.fillRect(0, 0, size, size);
+
+        // Play button
+        ctx.fillStyle = '#1a1a2e';
+        const centerX = size / 2;
+        const centerY = size / 2;
+        const playSize = size / 3;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX - playSize / 2, centerY - playSize / 2);
+        ctx.lineTo(centerX - playSize / 2, centerY + playSize / 2);
+        ctx.lineTo(centerX + playSize / 2, centerY);
+        ctx.closePath();
+        ctx.fill();
+
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `icon-maskable-${size}.png`;
+          link.click();
+          output.innerHTML += `<p>✓ Downloaded icon-maskable-${size}.png</p>`;
+        });
+      });
+    }
+  </script>
+</body>
+</html>
